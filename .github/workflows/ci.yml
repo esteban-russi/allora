@@ -73,4 +73,5 @@ jobs:
           exit 1
 
       - name: Run Firestore store tests
-        run: npx vitest run tests/firestore
+        # Contended emulator transactions retry with backoff, so allow more than vitest's 5s
+        run: npx vitest run tests/firestore --testTimeout=60000
