@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EMMANUELE, INITIAL_MESSAGES, INITIAL_SAVED_PHRASES, TUTORS, createInitialMessages } from './product/data/personas';
 import { ChatMessage, DevSettings, LearnerProfile, Persona, SavedPhrase } from './product/types';
 import { ChatInterface } from './product/components/ChatInterface';
@@ -35,7 +35,7 @@ import { speechService } from './product/client/speech';
 import { setAccountDeletedHandler, setAppCheckFailedHandler } from './platform/client/apiClient';
 import { completeMagicLink, EMAIL_FOR_SIGN_IN_KEY, isMagicLink, signOutToGuest } from './platform/client/firebaseAuth';
 import { ACCOUNT_DELETED_NOTICE, APP_CHECK_FAILED_NOTICE, MERGE_FAILED_NOTICE, showNotice } from './platform/client/notice';
-import { loadLearnerSession, saveLearnerSettings, startLearnerSession, toChatMessages, createConversation, clearSessionById, fetchSessionById, fetchSessionList, getLearnerSessionId, rememberLearnerSessionId, buildOptimisticSessionSummary } from './product/client/learnerSession';
+import { loadLearnerSession, saveLearnerSettings, startLearnerSession, toChatMessages, createConversation, clearSessionById, isTemporarySessionId, fetchSessionById, fetchSessionList, getLearnerSessionId, rememberLearnerSessionId, buildOptimisticSessionSummary } from './product/client/learnerSession';
 import type { ClientLearnerSession } from './product/server/sessionStore';
 import { useConversationList } from './product/hooks/useConversationList';
 import { ConversationListScreen } from './product/components/ConversationListScreen';
@@ -104,6 +104,10 @@ export default function App() {
   const [isClearConfirmOpen, setIsClearConfirmOpen] = useState<boolean>(false);
   const [isClearing, setIsClearing] = useState<boolean>(false);
   const [clearError, setClearError] = useState<string | null>(null);
+  // Read after the clear request returns, when the state captured at the start may be stale
+  const isClearConfirmOpenRef = useRef<boolean>(false);
+  isClearConfirmOpenRef.current = isClearConfirmOpen;
+  const activeSessionIdRef = useRef<string | null>(null);
   const {
     sessions: sessionSummaries,
     refetch: refetchSessions,
@@ -112,6 +116,8 @@ export default function App() {
     handleDelete: deleteSessionFromList
   } = useConversationList({ isVisible: isConversationsOpen });
   const [activeSessionId, setActiveSessionId] = useState<string | null>(() => getLearnerSessionId());
+  // Kept in step with the state so async handlers can see the current conversation
+  activeSessionIdRef.current = activeSessionId ?? getLearnerSessionId();
   const [currentTopic, setCurrentTopic] = useState<string | null>(null);
   const [habits, setHabits] = useState<HabitSummary | null>(null);
 
@@ -485,15 +491,31 @@ export default function App() {
   // Starts the conversation over on the server, then shows the fresh greeting
   const handleClearConversation = async () => {
     const sessionId = activeSessionId ?? getLearnerSessionId();
-    setIsClearing(true);
-    const session = sessionId ? await clearSessionById(sessionId) : null;
-    setIsClearing(false);
-    if (!session) {
-      setClearError('Could not clear the conversation. Please try again.');
+    if (!sessionId || isTemporarySessionId(sessionId)) {
+      // The server never saw this conversation, so clearing it is local only
+      chat.resetConversation(
+        createInitialMessages(persona, learnerProfile?.name ?? '', learnerProfile?.level ?? 'A2', currentTopic ?? undefined)
+      );
+      chat.setDraft('');
+      closeClearConversation();
       return;
     }
-    applySession(session);
-    chat.setDraft('');
+
+    setIsClearing(true);
+    const session = await clearSessionById(sessionId);
+    setIsClearing(false);
+    if (!session) {
+      const message = 'Could not clear the conversation. Please try again.';
+      // The back button may have closed the dialog while the request was running
+      if (isClearConfirmOpenRef.current) setClearError(message);
+      else showNotice(message);
+      return;
+    }
+    // The learner may have opened another conversation meanwhile; leave it alone
+    if (activeSessionIdRef.current === sessionId) {
+      applySession(session);
+      chat.setDraft('');
+    }
     closeClearConversation();
   };
 
