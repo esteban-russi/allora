@@ -79,7 +79,10 @@ describe('language attributes', () => {
     expect(onboardingHtml).toContain('<p lang="it" class="inline-flex');
     expect(onboardingHtml).toContain('Benvenuto');
     expect(onboardingHtml).toContain('<span lang="it">Come ti chiami?</span>');
-    expect(onboardingHtml).toContain('<span lang="it">Inizia a parlare</span>');
+    const onboardingStartHtml = renderToStaticMarkup(
+      React.createElement(OnboardingPage, { initialStep: 'start', onComplete: vi.fn() })
+    );
+    expect(onboardingStartHtml).toContain('<span lang="it">Inizia a parlare</span>');
 
     const loginHtml = renderToStaticMarkup(
       React.createElement(SignInScreen, { mode: 'login', onSignedIn: vi.fn(), onSkip: vi.fn() })
