@@ -90,6 +90,27 @@ describe('OnboardingPage step screens', () => {
     expect(render({ initialProfile, stepHistory })).toContain('aria-label="Back"');
   });
 
+  it('test_draft_restores_answers_and_step_after_a_detour', () => {
+    const html = render({
+      draft: { name: 'Giulia', level: 'B2', habitGoal: 20, step: 'start' }
+    });
+
+    expect(html).toContain('Ready, Giulia?');
+    expect(html).toContain('B2 · Upper-Intermediate');
+    expect(html).toContain('Serious · 20 turns');
+  });
+
+  it('test_existing_profile_wins_over_a_draft', () => {
+    const html = render({
+      initialProfile: { name: 'Marco', level: 'A1', personaId: 'emmanuele' },
+      draft: { name: 'Giulia', level: 'B2', habitGoal: 20, step: 'level' }
+    });
+
+    expect(html).toContain('Ready, Marco?');
+    expect(html).toContain('A1 · Beginner');
+    expect(html).toContain('Regular · 10 turns');
+  });
+
   it('test_goal_step_is_marked_optional', () => {
     const html = render({ initialStep: 'goal' });
 
