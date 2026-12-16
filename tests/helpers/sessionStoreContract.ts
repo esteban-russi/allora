@@ -242,6 +242,24 @@ export function describeSessionStoreContract(name: string, makeStore: SessionSto
       expect(await store.clearSessionTurns('sess_missing', 'owner')).toBeNull();
     });
 
+    it('drops turns from requests that started before the conversation was cleared', async () => {
+      const store = setup();
+      const session = initializeLearnerSession({ userId: 'owner' });
+      await store.createOrUpdateSession(session);
+      const beforeClear = new Date(clock).toISOString();
+      clock += 1000;
+      await store.clearSessionTurns(session.sessionId, 'owner');
+      clock += 1000;
+      const afterClear = new Date(clock).toISOString();
+
+      await store.saveTurnCheckpoint(session.sessionId, 'owner', turn('late', 'persona', 'Vecchia risposta'), beforeClear);
+      await store.saveTurnCheckpoint(session.sessionId, 'owner', turn('fresh', 'user', 'Ciao di nuovo'), afterClear);
+      await store.saveTurnCheckpoint(session.sessionId, 'owner', turn('unchecked', 'user', 'Senza controllo'));
+
+      const stored = await store.getSession(session.sessionId, 'owner');
+      expect(stored?.checkpointTurns.map((t) => t.id).slice(1)).toEqual(['fresh', 'unchecked']);
+    });
+
     it('deletes a session only for its owner', async () => {
       const store = setup();
       const session = initializeLearnerSession({ userId: 'owner' });

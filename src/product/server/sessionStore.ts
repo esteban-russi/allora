@@ -48,6 +48,8 @@ export interface LearnerSession {
   checkpointTurns: ConversationTurn[];
   upstreamResumptionHandle: string | null;
   upstreamModel: string | null;
+  /** When the learner last cleared the conversation; absent if never. */
+  clearedAt?: string;
   createdAt: string;
   updatedAt: string;
   expiresAt: string;
@@ -198,7 +200,12 @@ export interface SessionStore {
   getActiveUserSession(userId: string): Promise<LearnerSession | null>;
   listUserSessions(userId: string, limit?: number): Promise<SessionSummary[]>;
   createOrUpdateSession(session: LearnerSession): Promise<LearnerSession>;
-  saveTurnCheckpoint(sessionId: string, userId: string, turn: ConversationTurn): Promise<LearnerSession | null>;
+  saveTurnCheckpoint(
+    sessionId: string,
+    userId: string,
+    turn: ConversationTurn,
+    startedAt?: string
+  ): Promise<LearnerSession | null>;
   updateSessionSettings(sessionId: string, userId: string, settings: SessionSettings): Promise<LearnerSession | null>;
   updateUpstreamHandle(sessionId: string, userId: string, handle: string | null, model?: string): Promise<void>;
   getUserPhrases(userId: string): Promise<LearnerProgress['savedPhrases']>;
@@ -347,11 +354,26 @@ export function clearCheckpointTurns(
       checkpointTurns,
       progress: { ...session.progress, totalTurns: checkpointTurns.length, talkingSharePct: 0 },
       upstreamResumptionHandle: null,
-      upstreamModel: null
+      upstreamModel: null,
+      clearedAt: new Date(nowMs).toISOString()
     },
     nowMs,
     retentionMs
   );
+}
+
+/**
+ * Check whether a turn belongs to a conversation the learner has since cleared.
+ *
+ * Args:
+ *   session: Stored session.
+ *   startedAt: When the request producing the turn started, or undefined to skip the check.
+ *
+ * Returns:
+ *   True when the session was cleared after `startedAt`, so the turn must be dropped.
+ */
+export function wasClearedSince(session: LearnerSession, startedAt: string | undefined): boolean {
+  return Boolean(startedAt && session.clearedAt && session.clearedAt > startedAt);
 }
 
 /**
@@ -566,6 +588,8 @@ export class InMemorySessionStore implements SessionStore {
    *   sessionId: Target session identifier.
    *   userId: Authenticated user identifier.
    *   turn: Finished conversation exchange.
+   *   startedAt: When the request producing the turn started; the turn is dropped
+   *     if the conversation was cleared after it.
    *
    * Returns:
    *   Updated LearnerSession, or null if session was not found.
@@ -573,10 +597,12 @@ export class InMemorySessionStore implements SessionStore {
   async saveTurnCheckpoint(
     sessionId: string,
     userId: string,
-    turn: ConversationTurn
+    turn: ConversationTurn,
+    startedAt?: string
   ): Promise<LearnerSession | null> {
     const session = this.readOwned(sessionId, userId);
     if (!session) return null;
+    if (wasClearedSince(session, startedAt)) return session;
     return this.write(appendCheckpointTurn(session, turn, this.now(), this.retentionMs));
   }
 

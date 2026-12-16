@@ -160,8 +160,10 @@ export function createChatRouter(deps: ChatRouterDeps = {}): Router {
           turnDurationMs: Date.now() - startTime
         };
         try {
-          await sessionStore.saveTurnCheckpoint(session.sessionId, userId, userTurn);
-          await sessionStore.saveTurnCheckpoint(session.sessionId, userId, personaTurn);
+          // A clear that happened while the model was answering wins over this exchange
+          const startedAt = new Date(startTime).toISOString();
+          await sessionStore.saveTurnCheckpoint(session.sessionId, userId, userTurn, startedAt);
+          await sessionStore.saveTurnCheckpoint(session.sessionId, userId, personaTurn, startedAt);
         } catch (err) {
           console.error('[Session] Could not checkpoint chat turn:', summarizeError(err));
         }

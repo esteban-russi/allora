@@ -5,6 +5,7 @@ import {
   applySessionSettings,
   clearCheckpointTurns,
   computeConversationTitle,
+  wasClearedSince,
   DEFAULT_RETENTION_MS,
   isSessionExpired,
   SessionOwnershipError,
@@ -263,6 +264,8 @@ export class FirestoreSessionStore implements SessionStore {
    *   sessionId: Target session identifier.
    *   userId: Authenticated user identifier.
    *   turn: Finished conversation exchange.
+   *   startedAt: When the request producing the turn started; the turn is dropped
+   *     if the conversation was cleared after it.
    *
    * Returns:
    *   Updated LearnerSession, or null if session was not found.
@@ -270,10 +273,13 @@ export class FirestoreSessionStore implements SessionStore {
   async saveTurnCheckpoint(
     sessionId: string,
     userId: string,
-    turn: ConversationTurn
+    turn: ConversationTurn,
+    startedAt?: string
   ): Promise<LearnerSession | null> {
     return this.modify(sessionId, userId, (session) =>
-      appendCheckpointTurn(session, turn, this.now(), this.retentionMs)
+      wasClearedSince(session, startedAt)
+        ? session
+        : appendCheckpointTurn(session, turn, this.now(), this.retentionMs)
     );
   }
 
@@ -336,9 +342,14 @@ export class FirestoreSessionStore implements SessionStore {
    *   The cleared session, or null if it was not found or not owned by the user.
    */
   async clearSessionTurns(sessionId: string, userId: string): Promise<LearnerSession | null> {
-    return this.modify(sessionId, userId, (session) =>
+    const cleared = await this.modify(sessionId, userId, (session) =>
       clearCheckpointTurns(session, this.now(), this.retentionMs)
     );
+    if (!cleared) return null;
+    // The per-user notebook is the source of truth, as in getSession
+    const userPhrases = await this.getUserPhrases(userId);
+    if (userPhrases.length > 0) cleared.progress.savedPhrases = userPhrases;
+    return cleared;
   }
 
   /**
