@@ -57,6 +57,7 @@ describe('OnboardingPage tutor cards', () => {
   it('shows coming-soon notice and About button when only Emmanuele is present', () => {
     const html = renderToStaticMarkup(
       React.createElement(OnboardingPage, {
+        initialStep: 'tutor',
         tier: 'free',
         canUpgrade: true,
         onSeePlans: vi.fn(),
@@ -72,6 +73,7 @@ describe('OnboardingPage tutor cards', () => {
   it('hides the coming-soon header notice and shows Premium lock tag when billing is available', () => {
     const html = renderToStaticMarkup(
       React.createElement(OnboardingPage, {
+        initialStep: 'tutor',
         tier: 'free',
         canUpgrade: true,
         tutors: TWO_TUTORS,
@@ -91,6 +93,7 @@ describe('OnboardingPage tutor cards', () => {
   it('tags locked tutors as Coming soon and sets aria-disabled when billing is unavailable', () => {
     const html = renderToStaticMarkup(
       React.createElement(OnboardingPage, {
+        initialStep: 'tutor',
         tier: 'free',
         canUpgrade: false,
         tutors: TWO_TUTORS,
@@ -106,20 +109,24 @@ describe('OnboardingPage tutor cards', () => {
   });
 
   it('preselects pending premium tutor for a premium user after purchase', () => {
-    const html = renderToStaticMarkup(
-      React.createElement(OnboardingPage, {
-        tier: 'premium',
-        canUpgrade: true,
-        tutors: TWO_TUTORS,
-        initialTutorId: TEST_PREMIUM_TUTOR.id,
-        onSeePlans: vi.fn(),
-        onComplete: vi.fn()
-      })
+    const props = {
+      tier: 'premium' as const,
+      canUpgrade: true,
+      tutors: TWO_TUTORS,
+      initialTutorId: TEST_PREMIUM_TUTOR.id,
+      onSeePlans: vi.fn(),
+      onComplete: vi.fn()
+    };
+    const tutorHtml = renderToStaticMarkup(
+      React.createElement(OnboardingPage, { ...props, initialStep: 'tutor' })
+    );
+    const startHtml = renderToStaticMarkup(
+      React.createElement(OnboardingPage, { ...props, initialStep: 'start' })
     );
 
-    expect(html).not.toContain('aria-disabled="true"');
-    expect(html).toContain(`with ${TEST_PREMIUM_TUTOR.name}`);
-    expect(html).toContain(`${TEST_PREMIUM_TUTOR.name} is an AI character. Her replies can contain mistakes.`);
+    expect(tutorHtml).not.toContain('aria-disabled="true"');
+    expect(startHtml).toContain(`with ${TEST_PREMIUM_TUTOR.name}`);
+    expect(startHtml).toContain(`${TEST_PREMIUM_TUTOR.name} is an AI character. Her replies can contain mistakes.`);
   });
 
   it('falls back to a free tutor if a non-premium user opens onboarding with a premium initialProfile', () => {

@@ -78,6 +78,11 @@ export default function App() {
     closeScreen
   } = nav;
 
+  const onboardingStepHistory = useMemo(
+    () => ({ push: pushOverlay, close: closeOverlay, back: nav.goBack }),
+    [pushOverlay, closeOverlay, nav.goBack]
+  );
+
   const persona: Persona = useMemo(
     () => TUTORS.find((t) => t.id === learnerProfile?.personaId) ?? EMMANUELE,
     [learnerProfile?.personaId]
@@ -661,6 +666,7 @@ export default function App() {
         tier={me?.tier ?? 'guest'}
         canUpgrade={getBilling().isAvailable()}
         onSeePlans={(tutorId) => handleSeePlansForTutor(tutorId)}
+        stepHistory={onboardingStepHistory}
         onComplete={handleCompleteOnboarding}
         onLogin={me?.isAnonymous ? navigateToSignIn : undefined}
       />

@@ -9,7 +9,7 @@ import { EMMANUELE } from '../src/product/data/personas';
 describe('AI disclosure', () => {
   it('shows the AI tutor tag and disclosure sentence for the selected tutor in OnboardingPage', () => {
     const html = renderToStaticMarkup(
-      React.createElement(OnboardingPage, { onComplete: vi.fn() })
+      React.createElement(OnboardingPage, { initialStep: 'tutor', onComplete: vi.fn() })
     );
 
     expect(html).toContain('AI tutor');
