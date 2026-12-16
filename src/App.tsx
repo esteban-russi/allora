@@ -13,7 +13,7 @@ import { HomeTab } from './product/components/HomeTab';
 import { NotebookTab } from './product/components/NotebookTab';
 import { ProfileTab } from './product/components/ProfileTab';
 import { BottomTabBar } from './product/components/BottomTabBar';
-import { OnboardingPage } from './product/components/OnboardingPage';
+import { OnboardingPage, type OnboardingDraft } from './product/components/OnboardingPage';
 import { SignInScreen } from './platform/components/SignInScreen';
 import { MagicLinkEmailForm } from './platform/components/MagicLinkEmailForm';
 import { AccountMenu } from './platform/components/AccountMenu';
@@ -50,6 +50,8 @@ const GRAMMAR_STRICTNESS: DevSettings['grammarStrictness'][] = ['conversational'
 export default function App() {
   const [learnerProfile, setLearnerProfile] = useState<LearnerProfile | null>(null);
   const flow = useScreenFlow();
+  // Unfinished onboarding answers survive a premium tutor's detour through sign-in and plans
+  const [onboardingDraft, setOnboardingDraft] = useState<OnboardingDraft | null>(null);
   const { screen, setScreen } = flow;
   // True until the saved session (if any) has been loaded, so onboarding does not flash
   const [isRestoring, setIsRestoring] = useState<boolean>(true);
@@ -218,6 +220,7 @@ export default function App() {
     setLimitReached(null);
     setPremiumEnded(false);
     flow.clearTutorSelection();
+    setOnboardingDraft(null);
     void refreshAccount();
     setScreen('onboarding');
   };
@@ -336,6 +339,7 @@ export default function App() {
     const selectedTutor = TUTORS.find((t) => t.id === profile.personaId) ?? EMMANUELE;
     const isFirstOnboarding = learnerProfile === null;
     if (consent) setConsent(consent);
+    setOnboardingDraft(null);
     setLearnerProfile(profile);
     flow.clearTutorSelection();
     chat.resetConversation(createInitialMessages(selectedTutor, profile.name, profile.level));
@@ -719,6 +723,8 @@ export default function App() {
         canUpgrade={getBilling().isAvailable()}
         onSeePlans={(tutorId) => handleSeePlansForTutor(tutorId)}
         stepHistory={onboardingStepHistory}
+        draft={onboardingDraft}
+        onDraftChange={setOnboardingDraft}
         onComplete={handleCompleteOnboarding}
         onLogin={me?.isAnonymous ? navigateToSignIn : undefined}
       />

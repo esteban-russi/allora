@@ -11,10 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: 'npm'
@@ -30,3 +30,48 @@ jobs:
 
       - name: Build client assets
         run: npm run build
+
+  firestore:
+    # Firestore-backed stores run the same contract tests against the local emulator
+    runs-on: ubuntu-latest
+    env:
+      FIRESTORE_TEST: '1'
+      FIRESTORE_TEST_PROJECT: demo-allora
+      FIRESTORE_EMULATOR_HOST: localhost:8080
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Setup Java for the emulator
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      - name: Set up gcloud with the Firestore emulator
+        uses: google-github-actions/setup-gcloud@v3
+        with:
+          install_components: cloud-firestore-emulator
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Start the Firestore emulator
+        run: |
+          gcloud emulators firestore start --host-port="$FIRESTORE_EMULATOR_HOST" > emulator.log 2>&1 &
+          for _ in $(seq 1 30); do
+            curl --silent --fail "http://$FIRESTORE_EMULATOR_HOST" > /dev/null && exit 0
+            sleep 2
+          done
+          cat emulator.log
+          exit 1
+
+      - name: Run Firestore store tests
+        # Contended emulator transactions retry with backoff, so allow more than vitest's 5s
+        run: npx vitest run tests/firestore --testTimeout=60000

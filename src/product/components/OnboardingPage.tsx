@@ -134,6 +134,14 @@ export function onboardingBackTarget(
 
 const BACK_ENTRY_ID = 'onboarding-step';
 
+/** Unfinished onboarding answers, kept by the app while the learner is on another screen. */
+export interface OnboardingDraft {
+  name: string;
+  level: CefrLevel;
+  habitGoal: HabitGoal;
+  step: OnboardingStep;
+}
+
 export interface OnboardingPageProps {
   initialProfile?: LearnerProfile | null;
   initialTutorId?: string;
@@ -141,6 +149,10 @@ export interface OnboardingPageProps {
   initialHabitGoal?: HabitGoal;
   /** Screen to open on; defaults to the summary when editing, else the name. */
   initialStep?: OnboardingStep;
+  /** Answers from an earlier visit, e.g. before a premium tutor sent the learner to sign in. */
+  draft?: OnboardingDraft | null;
+  /** Called whenever the answers or the step change, so the app can keep them. */
+  onDraftChange?: (draft: OnboardingDraft) => void;
   tier?: Tier;
   canUpgrade?: boolean;
   onSeePlans?: (tutorId: string) => void;
@@ -159,6 +171,8 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({
   initialConsentAccepted = false,
   initialHabitGoal = 10,
   initialStep,
+  draft,
+  onDraftChange,
   tier = 'free',
   canUpgrade = false,
   onSeePlans,
@@ -168,13 +182,15 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({
   onLogin
 }) => {
   const [step, setStep] = useState<OnboardingStep>(
-    initialStep ?? initialOnboardingStep(Boolean(initialProfile))
+    initialStep ?? (initialProfile ? initialOnboardingStep(true) : (draft?.step ?? initialOnboardingStep(false)))
   );
   // Set when an Edit button on the summary opened this step, so Continue goes back there
   const [returnToSummary, setReturnToSummary] = useState<boolean>(false);
-  const [name, setName] = useState<string>(initialProfile?.name ?? '');
-  const [level, setLevel] = useState<CefrLevel>(initialProfile?.level ?? 'A2');
-  const [habitGoal, setHabitGoal] = useState<HabitGoal>(initialHabitGoal);
+  const [name, setName] = useState<string>(initialProfile?.name ?? draft?.name ?? '');
+  const [level, setLevel] = useState<CefrLevel>(initialProfile?.level ?? draft?.level ?? 'A2');
+  const [habitGoal, setHabitGoal] = useState<HabitGoal>(
+    initialProfile ? initialHabitGoal : (draft?.habitGoal ?? initialHabitGoal)
+  );
   const [selectedTutorId, setSelectedTutorId] = useState<string>(
     initialTutorId ?? initialProfile?.personaId ?? tutors[0].id
   );
@@ -223,6 +239,10 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({
   useEffect(() => {
     if (initialTutorId) setSelectedTutorId(initialTutorId);
   }, [initialTutorId]);
+
+  useEffect(() => {
+    onDraftChange?.({ name, level, habitGoal, step });
+  }, [name, level, habitGoal, step, onDraftChange]);
 
   // On every step change after the first: scroll to the top and move focus to the
   // new heading so screen readers announce it (the name step focuses its input).
@@ -581,7 +601,9 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({
                   'Starting…'
                 ) : (
                   <>
-                    <span lang="it">Inizia a parlare</span> with {selectedTutor.name}
+                    <span lang="it">Inizia a parlare</span>
+                    {/* The tutor's name wraps the button onto two lines on small phones */}
+                    <span className="hidden min-[400px]:inline">{` with ${selectedTutor.name}`}</span>
                   </>
                 )}
               </span>
