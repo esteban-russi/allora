@@ -26,7 +26,7 @@ export const MagicLinkEmailForm: React.FC<MagicLinkEmailFormProps> = ({ onSubmit
         className="w-full max-w-md p-6 sm:p-8 rounded-[24px] bg-surface border border-line shadow-soft space-y-5"
       >
         <div className="space-y-2">
-          <h1 className="font-serif text-2xl font-semibold text-ink tracking-tight">Confirm your email</h1>
+          <h1 className="font-display text-2xl font-semibold text-ink tracking-tight">Confirm your email</h1>
           <p className="text-sm text-ink-muted">
             To finish signing in, enter the email address this link was sent to.
           </p>

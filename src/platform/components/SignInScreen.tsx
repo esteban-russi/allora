@@ -66,7 +66,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
     <div className="min-h-dvh w-full bg-canvas text-ink flex flex-col">
       {/* Top branding bar */}
       <header className="h-16 shrink-0 flex items-center justify-between px-5 sm:px-8 border-b border-line bg-canvas">
-        <span className="font-serif text-[26px] leading-none font-semibold tracking-tight text-cobalt">
+        <span className="font-display text-[26px] leading-none font-semibold tracking-tight text-cobalt">
           {BRAND.shortName}
         </span>
         <span className="text-xs font-medium tracking-[0.08em] uppercase text-ink-muted">
@@ -85,7 +85,7 @@ export const SignInScreen: React.FC<SignInScreenProps> = ({
               <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
               {mode === 'after-onboarding' ? 'Account' : 'Accedi'}
             </p>
-            <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-ink tracking-tight">
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-ink tracking-tight">
               {heading}
             </h1>
             <p className="text-sm text-ink-muted">

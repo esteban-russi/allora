@@ -51,7 +51,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           <AlertCircle className="w-5 h-5" aria-hidden="true" />
         </div>
         <div className="space-y-1 min-w-0">
-          <h3 id={`${id}-title`} className="font-serif text-lg font-semibold text-ink">
+          <h3 id={`${id}-title`} className="font-display text-lg font-semibold text-ink">
             {title}
           </h3>
           <p className="text-xs text-ink-muted">{description}</p>

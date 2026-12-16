@@ -691,7 +691,7 @@ export const VoiceCallModal: React.FC<VoiceCallModalProps> = ({
               {personaLine && (
                 <div className="px-5 py-4 rounded-[20px] rounded-bl-md bg-cobalt-tint">
                   <div className="flex items-start justify-between gap-2">
-                    <p lang="it" className="font-serif text-[19px] leading-snug flex-1">{personaLine.text}</p>
+                    <p lang="it" className="font-display text-[19px] leading-snug flex-1">{personaLine.text}</p>
                     <button
                       type="button"
                       onClick={() => setReportedText(personaLine.text)}
@@ -709,7 +709,7 @@ export const VoiceCallModal: React.FC<VoiceCallModalProps> = ({
               )}
               {userLine && (
                 <div className="ml-auto w-fit max-w-[90%] px-5 py-3 rounded-[20px] rounded-br-md bg-mint-tint">
-                  <p className="font-serif text-[17px] leading-snug">{userLine}</p>
+                  <p className="font-display text-[17px] leading-snug">{userLine}</p>
                 </div>
               )}
             </div>
@@ -739,7 +739,7 @@ export const VoiceCallModal: React.FC<VoiceCallModalProps> = ({
                       }}
                       className="w-full text-left px-3 py-2 rounded-2xl hover:bg-cobalt-tint transition-colors"
                     >
-                      <span lang="it" className="block font-serif text-[15px]">{item.it}</span>
+                      <span lang="it" className="block font-display text-[15px]">{item.it}</span>
                       <span className="block text-xs text-ink-muted">{item.en}</span>
                     </button>
                   </li>

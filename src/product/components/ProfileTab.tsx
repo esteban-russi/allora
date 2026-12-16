@@ -137,7 +137,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h3 className="font-serif text-lg font-semibold text-ink leading-tight">
+              <h3 className="font-display text-lg font-semibold text-ink leading-tight">
                 {learnerProfile.name}
               </h3>
               <span
@@ -297,7 +297,7 @@ export const ProfileTab: React.FC<ProfileTabProps> = ({
         ) : isConfirmingDelete ? (
           <div className="space-y-4 p-4 rounded-2xl bg-red-50/50 border border-red-200">
             <div className="space-y-1">
-              <h3 className="font-serif text-base font-semibold text-red-700">
+              <h3 className="font-display text-base font-semibold text-red-700">
                 Delete account
               </h3>
               <p className="text-xs text-ink-muted leading-relaxed">

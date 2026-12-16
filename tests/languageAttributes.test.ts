@@ -46,7 +46,7 @@ describe('language attributes', () => {
       })
     );
 
-    expect(html).toContain(`<p lang="it" class="font-serif text-[17px] sm:text-[19px] leading-snug">${INITIAL_MESSAGES[0].text}</p>`);
+    expect(html).toContain(`<p lang="it" class="font-display text-[17px] sm:text-[19px] leading-snug">${INITIAL_MESSAGES[0].text}</p>`);
     expect(html).toContain(`lang="it" class="shrink-0 px-5 py-2`);
   });
 
@@ -67,8 +67,8 @@ describe('language attributes', () => {
       })
     );
 
-    expect(html).toContain('<p lang="it" class="font-serif text-lg leading-snug text-ink">che lavoro fai?</p>');
-    expect(html).toContain('<p lang="it" class="font-serif text-[15px] font-semibold text-ink">A presto!</p>');
+    expect(html).toContain('<p lang="it" class="font-display text-lg leading-snug text-ink">che lavoro fai?</p>');
+    expect(html).toContain('<p lang="it" class="font-display text-[15px] font-semibold text-ink">A presto!</p>');
     expect(html).toContain('<p class="text-xs text-ink-muted mt-0.5">See you soon!</p>');
   });
 
@@ -103,6 +103,6 @@ describe('language attributes', () => {
         onStartVideoCall: vi.fn(),
       })
     );
-    expect(profileHtml).toContain('<p lang="it" class="font-serif text-lg italic text-ink">');
+    expect(profileHtml).toContain('<p lang="it" class="font-display text-lg italic text-ink">');
   });
 });

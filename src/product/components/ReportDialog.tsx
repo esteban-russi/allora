@@ -135,7 +135,7 @@ export const ReportDialog: React.FC<ReportDialogProps> = ({
         <div className="flex items-center justify-between px-6 py-4 border-b border-line">
           <div className="flex items-center gap-2">
             <Flag className="w-4 h-4 text-coral-strong" aria-hidden="true" />
-            <h2 id="report-dialog-title" className="font-serif text-lg font-semibold text-ink">
+            <h2 id="report-dialog-title" className="font-display text-lg font-semibold text-ink">
               Report reply
             </h2>
           </div>

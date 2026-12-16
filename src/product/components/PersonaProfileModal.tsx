@@ -67,7 +67,7 @@ export const PersonaProfileModal: React.FC<PersonaProfileModalProps> = ({
             />
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 id="persona-profile-title" className="font-serif text-2xl leading-tight">{persona.fullName}</h3>
+                <h3 id="persona-profile-title" className="font-display text-2xl leading-tight">{persona.fullName}</h3>
                 <span className="text-xs bg-cobalt text-canvas px-2.5 py-0.5 rounded-full font-semibold">
                   {persona.cefrLevel}
                 </span>
@@ -101,7 +101,7 @@ export const PersonaProfileModal: React.FC<PersonaProfileModalProps> = ({
             <div className="text-[11px] uppercase tracking-wider text-cobalt font-bold mb-1">
               Motto & Philosophy
             </div>
-            <p lang="it" className="font-serif text-lg italic text-ink">
+            <p lang="it" className="font-display text-lg italic text-ink">
               &ldquo;{persona.nativeSaying}&rdquo;
             </p>
             <p className="text-xs text-ink-muted mt-1">

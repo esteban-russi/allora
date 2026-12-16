@@ -65,12 +65,12 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               <span className="hidden sm:inline">All chats</span>
             </span>
           </button>
-          <span className="hidden sm:inline font-serif text-[24px] leading-none font-semibold tracking-tight text-cobalt">
+          <span className="hidden sm:inline font-display text-[24px] leading-none font-semibold tracking-tight text-cobalt">
             {BRAND.shortName}
           </span>
         </div>
       ) : (
-        <span className="font-serif text-[24px] sm:text-[26px] leading-none font-semibold tracking-tight text-cobalt">
+        <span className="font-display text-[24px] sm:text-[26px] leading-none font-semibold tracking-tight text-cobalt">
           {BRAND.shortName}
         </span>
       )}
@@ -80,7 +80,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         {showCenterTitle && (
           isChatTab ? (
             <>
-              <h1 className="font-serif text-base font-semibold text-ink truncate leading-tight">
+              <h1 className="font-display text-base font-semibold text-ink truncate leading-tight">
                 {mobileTitle}
               </h1>
               <p className="text-[11px] text-ink-muted truncate leading-tight">
@@ -88,7 +88,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </p>
             </>
           ) : (
-            <h1 className="font-serif text-base sm:text-lg font-semibold text-ink truncate">
+            <h1 className="font-display text-base sm:text-lg font-semibold text-ink truncate">
               {mobileTitle}
             </h1>
           )
@@ -100,7 +100,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         {showCenterTitle && (
           isChatTab ? (
             <>
-              <h1 className="font-serif text-lg font-semibold text-ink whitespace-nowrap">
+              <h1 className="font-display text-lg font-semibold text-ink whitespace-nowrap">
                 {persona.name} <span aria-hidden="true">·</span>
                 <span className="sr-only">in</span> {persona.city}
               </h1>
@@ -114,7 +114,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               )}
             </>
           ) : (
-            <h1 className="font-serif text-lg font-semibold text-ink whitespace-nowrap">
+            <h1 className="font-display text-lg font-semibold text-ink whitespace-nowrap">
               {TAB_TITLES[activeTab]}
             </h1>
           )

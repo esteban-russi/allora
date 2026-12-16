@@ -152,7 +152,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-line">
-          <h2 id="account-menu-title" className="font-serif text-lg font-semibold text-ink">
+          <h2 id="account-menu-title" className="font-display text-lg font-semibold text-ink">
             Account
           </h2>
           <button
@@ -189,7 +189,7 @@ export const AccountMenu: React.FC<AccountMenuProps> = ({
           ) : isConfirmingDelete ? (
             <div className="space-y-4">
               <div className="space-y-2">
-                <h3 className="font-serif text-base font-semibold text-red-700">
+                <h3 className="font-display text-base font-semibold text-red-700">
                   Delete account
                 </h3>
                 <p className="text-sm text-ink-muted leading-relaxed">

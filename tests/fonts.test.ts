@@ -14,16 +14,16 @@ describe('self-hosted fonts', () => {
 
   it('imports self-hosted Fontsource packages in src/main.tsx', () => {
     const main = fs.readFileSync(path.join(rootDir, 'src', 'main.tsx'), 'utf8');
-    expect(main).toContain("'@fontsource-variable/fraunces/opsz.css'");
-    expect(main).toContain("'@fontsource-variable/inter'");
+    expect(main).toContain("'@fontsource-variable/raleway/wght.css'");
+    expect(main).toContain("'@fontsource-variable/raleway/wght-italic.css'");
     expect(main).toContain("'@fontsource/jetbrains-mono/400.css'");
     expect(main).toContain("'@fontsource/jetbrains-mono/500.css'");
   });
 
   it('matches Fontsource font-family names in src/index.css', () => {
     const css = fs.readFileSync(path.join(rootDir, 'src', 'index.css'), 'utf8');
-    expect(css).toContain("--font-sans: 'Inter Variable'");
-    expect(css).toContain("--font-serif: 'Fraunces Variable'");
+    expect(css).toContain("--font-sans: 'Raleway Variable'");
+    expect(css).toContain("--font-display: 'Raleway Variable'");
     expect(css).toContain("--font-mono: 'JetBrains Mono'");
   });
 });

@@ -31,8 +31,9 @@
   --color-coral-strong: #e03246;
   --color-coral-tint: #fff0f2;
 
-  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Fraunces Variable', 'Fraunces', 'Playfair Display', Georgia, serif;
+  --font-sans: 'Raleway Variable', 'Raleway', system-ui, -apple-system, sans-serif;
+  /* Headings: same family as the body today, kept separate so it can change alone */
+  --font-display: 'Raleway Variable', 'Raleway', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --radius-card: 24px;
@@ -51,6 +52,8 @@
     font-family: var(--font-sans);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
+    /* Raleway defaults to old-style figures; lining ones read better in stats and times */
+    font-variant-numeric: lining-nums;
   }
 
   /* Consistent, visible keyboard focus for every interactive element */

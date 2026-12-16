@@ -319,7 +319,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({
     id: STEP_HEADING_ID,
     ref: headingRef,
     tabIndex: -1,
-    className: 'font-serif text-[28px] sm:text-4xl leading-tight font-semibold text-ink tracking-tight focus:outline-none'
+    className: 'font-display text-[28px] sm:text-4xl leading-tight font-semibold text-ink tracking-tight focus:outline-none'
   };
 
   const aiDisclosure = (
@@ -345,7 +345,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({
                 <ArrowLeft className="w-5 h-5" aria-hidden="true" />
               </button>
             ) : (
-              <span className="pl-3 font-serif text-2xl leading-none font-semibold tracking-tight text-cobalt">
+              <span className="pl-3 font-display text-2xl leading-none font-semibold tracking-tight text-cobalt">
                 {BRAND.shortName}
               </span>
             )}
@@ -456,7 +456,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({
                           {option.level}
                         </span>
                         <span className="flex-1 min-w-0">
-                          <span className="block font-serif text-base font-semibold text-ink">
+                          <span className="block font-display text-base font-semibold text-ink">
                             {option.title}
                           </span>
                           <span className="block text-xs leading-relaxed text-ink-soft mt-0.5">
@@ -648,7 +648,7 @@ const TutorCard: React.FC<TutorCardProps> = ({
         />
         <div className="flex-1 min-w-0 space-y-1.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="font-serif text-lg font-semibold text-ink">{tutor.fullName}</h2>
+            <h2 className="font-display text-lg font-semibold text-ink">{tutor.fullName}</h2>
             {isSelected && (
               <Check className="w-4 h-4 text-mint-strong" aria-hidden="true" />
             )}

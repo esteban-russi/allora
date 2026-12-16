@@ -111,7 +111,7 @@ export const TodayHabitCard: React.FC<TodayHabitCardProps> = ({ habits, classNam
             {todayCount} of {goal} practice turns completed today
           </span>
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="font-serif text-sm font-bold text-ink leading-none">
+            <span className="font-display text-sm font-bold text-ink leading-none">
               {todayCount}
             </span>
             <span className="text-[9px] text-ink-muted font-mono-data leading-none mt-0.5">
@@ -123,7 +123,7 @@ export const TodayHabitCard: React.FC<TodayHabitCardProps> = ({ habits, classNam
         {/* Practice turns status and encouraging copy */}
         <div className="flex-1 min-w-0 space-y-0.5">
           <div className="flex items-baseline gap-1.5 flex-wrap">
-            <span className="font-serif text-base font-semibold text-ink leading-tight">
+            <span className="font-display text-base font-semibold text-ink leading-tight">
               {todayCount >= goal ? 'Goal completed' : `${todayCount} of ${goal} turns`}
             </span>
           </div>

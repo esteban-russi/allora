@@ -71,7 +71,7 @@ export const ConversationListScreen: React.FC<ConversationListScreenProps> = ({
           >
             <ArrowLeft className="w-5 h-5" aria-hidden="true" />
           </button>
-          <h1 className="font-serif text-xl sm:text-2xl font-semibold text-ink">
+          <h1 className="font-display text-xl sm:text-2xl font-semibold text-ink">
             Chats
           </h1>
         </div>
@@ -96,7 +96,7 @@ export const ConversationListScreen: React.FC<ConversationListScreenProps> = ({
               <MessageSquare className="w-8 h-8" aria-hidden="true" />
             </div>
             <div className="space-y-1">
-              <h2 className="font-serif text-lg font-semibold text-ink">No conversations yet</h2>
+              <h2 className="font-display text-lg font-semibold text-ink">No conversations yet</h2>
               <p className="text-xs sm:text-sm text-ink-muted max-w-xs mx-auto">
                 Start your first chat with an Italian tutor to begin practicing!
               </p>
