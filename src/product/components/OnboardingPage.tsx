@@ -601,7 +601,9 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({
                   'Starting…'
                 ) : (
                   <>
-                    <span lang="it">Inizia a parlare</span> with {selectedTutor.name}
+                    <span lang="it">Inizia a parlare</span>
+                    {/* The tutor's name wraps the button onto two lines on small phones */}
+                    <span className="hidden min-[400px]:inline">{` with ${selectedTutor.name}`}</span>
                   </>
                 )}
               </span>
