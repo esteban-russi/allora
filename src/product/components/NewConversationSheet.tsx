@@ -57,7 +57,7 @@ export const NewConversationSheet: React.FC<NewConversationSheetProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between p-5 sm:p-6 pb-3 sm:pb-4 border-b border-line shrink-0">
           <div className="space-y-0.5">
-            <h2 id="new-conv-title" className="font-serif text-xl sm:text-2xl font-semibold text-ink">
+            <h2 id="new-conv-title" className="font-display text-xl sm:text-2xl font-semibold text-ink">
               New conversation
             </h2>
             <p className="text-xs text-ink-muted">

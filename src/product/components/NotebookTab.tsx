@@ -57,7 +57,7 @@ export const NotebookTab: React.FC<NotebookTabProps> = ({
                 key={phrase.id}
                 className="group relative pl-4 pr-10 py-3 rounded-[18px] bg-coral-tint border border-coral/15"
               >
-                <p lang="it" className="font-serif text-[15px] font-semibold text-ink">
+                <p lang="it" className="font-display text-[15px] font-semibold text-ink">
                   {phrase.it}
                 </p>
                 {phrase.en && (
@@ -103,7 +103,7 @@ export const NotebookTab: React.FC<NotebookTabProps> = ({
 
         {grammarHighlight ? (
           <div className="p-4 rounded-[20px] bg-mint-tint border border-mint space-y-1.5">
-            <p lang="it" className="font-serif text-lg leading-snug text-ink font-medium">
+            <p lang="it" className="font-display text-lg leading-snug text-ink font-medium">
               {grammarHighlight.wordOrPhrase}
             </p>
             <p className="text-sm leading-relaxed text-ink-soft">

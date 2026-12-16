@@ -53,7 +53,7 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
             />
           </button>
           <div className="min-w-0 flex-1">
-            <h2 className="font-serif text-lg leading-tight text-ink">{persona.fullName}</h2>
+            <h2 className="font-display text-lg leading-tight text-ink">{persona.fullName}</h2>
             <p className="text-[13px] text-ink-muted mt-0.5">
               {persona.role} · {persona.city}
             </p>
@@ -104,7 +104,7 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
 
         {grammarHighlight ? (
           <div className="mt-3 p-4 rounded-[20px] bg-mint-tint border border-mint">
-            <p lang="it" className="font-serif text-lg leading-snug text-ink">{grammarHighlight.wordOrPhrase}</p>
+            <p lang="it" className="font-display text-lg leading-snug text-ink">{grammarHighlight.wordOrPhrase}</p>
             <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{grammarHighlight.explanation}</p>
           </div>
         ) : (
@@ -113,7 +113,7 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
 
         <hr className="my-5 border-line" />
 
-        <h3 className="font-serif text-lg text-ink">Saved phrases</h3>
+        <h3 className="font-display text-lg text-ink">Saved phrases</h3>
         {savedPhrases.length > 0 ? (
           <ul className="mt-3 space-y-2.5">
             {savedPhrases.map((phrase) => (
@@ -121,7 +121,7 @@ export const UtilityPanel: React.FC<UtilityPanelProps> = ({
                 key={phrase.id}
                 className="group relative pl-4 pr-10 py-3 rounded-[18px] bg-coral-tint border border-coral/15"
               >
-                <p lang="it" className="font-serif text-[15px] font-semibold text-ink">{phrase.it}</p>
+                <p lang="it" className="font-display text-[15px] font-semibold text-ink">{phrase.it}</p>
                 {phrase.en && <p className="text-xs text-ink-muted mt-0.5">{phrase.en}</p>}
                 <button
                   type="button"

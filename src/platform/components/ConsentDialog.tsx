@@ -60,7 +60,7 @@ export const ConsentDialog: React.FC<ConsentDialogProps> = ({
         className="w-full max-w-md bg-surface border border-line rounded-[24px] p-6 shadow-2xl space-y-5 focus:outline-none"
       >
         <div className="space-y-1.5">
-          <h2 id="consent-dialog-title" className="font-serif text-xl font-semibold text-ink">
+          <h2 id="consent-dialog-title" className="font-display text-xl font-semibold text-ink">
             Before you continue
           </h2>
           <p className="text-sm text-ink-muted leading-relaxed">

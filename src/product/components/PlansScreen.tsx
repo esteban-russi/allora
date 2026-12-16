@@ -129,7 +129,7 @@ export const PlansScreen: React.FC<PlansScreenProps> = ({
             <Check className="w-6 h-6 text-cobalt" aria-hidden="true" />
           </div>
           <div className="space-y-2">
-            <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-ink">
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-ink">
               Welcome to Premium
             </h1>
             <p className="text-sm text-ink-muted">
@@ -159,7 +159,7 @@ export const PlansScreen: React.FC<PlansScreenProps> = ({
             <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Accelerate your fluency</span>
           </div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-ink">
+          <h1 className="font-display text-2xl sm:text-3xl font-semibold text-ink">
             {BRAND.premiumName}
           </h1>
           <p className="text-sm text-ink-muted">
@@ -276,7 +276,7 @@ export const PlansScreen: React.FC<PlansScreenProps> = ({
                     <p className="text-xs uppercase tracking-wider font-semibold text-ink-muted">
                       {offer.id === 'annual' ? 'Annual Plan' : 'Monthly Plan'}
                     </p>
-                    <p className="mt-1 font-serif text-xl font-bold text-ink">
+                    <p className="mt-1 font-display text-xl font-bold text-ink">
                       {offer.priceText}
                     </p>
                     <p className="text-xs text-ink-muted">

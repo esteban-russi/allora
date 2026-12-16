@@ -61,7 +61,7 @@ export const SettingsDialog: React.FC<SettingsDialogProps> = ({
         className="w-full max-w-md bg-surface border border-line rounded-[24px] overflow-hidden shadow-2xl flex flex-col focus:outline-none"
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-line">
-          <h2 id="settings-dialog-title" className="font-serif text-lg font-semibold text-ink">
+          <h2 id="settings-dialog-title" className="font-display text-lg font-semibold text-ink">
             Settings
           </h2>
           <button

@@ -49,7 +49,7 @@ The layout adapts across screen sizes: phones get a bottom tab bar (Home, Chat, 
 | `coral` | `#FF495C` | Your badge, saved phrases and quick replies (`coral-tint`) |
 | `canvas` | `#FCFCFC` | Page background |
 
-Italian text is set in Fraunces; the interface uses Inter.
+Text and headings use Raleway (self-hosted via Fontsource); data such as times and counts uses JetBrains Mono.
 
 ## Features
 

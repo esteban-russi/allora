@@ -213,6 +213,41 @@ export async function fetchSessionById(sessionId: string): Promise<ClientLearner
   }
 }
 
+const TEMP_SESSION_PREFIX = 'temp_';
+
+/**
+ * Check whether a session ID is a placeholder for a conversation the server never created.
+ *
+ * Args:
+ *   sessionId: Session ID to check.
+ *
+ * Returns:
+ *   True for the optimistic IDs made when creating a conversation failed.
+ */
+export function isTemporarySessionId(sessionId: string): boolean {
+  return sessionId.startsWith(TEMP_SESSION_PREFIX);
+}
+
+/**
+ * Start a conversation over on the server, keeping only the tutor's greeting.
+ *
+ * Args:
+ *   sessionId: The session ID to clear.
+ *
+ * Returns:
+ *   The cleared session, or null if the request failed.
+ */
+export async function clearSessionById(sessionId: string): Promise<ClientLearnerSession | null> {
+  try {
+    const res = await postJson(`/api/session/${encodeURIComponent(sessionId)}/clear`, {});
+    if (!res.ok) return null;
+    const session: unknown = await res.json();
+    return isClientSession(session) ? session : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Delete a specific conversation by ID.
  *
@@ -301,7 +336,7 @@ export function buildOptimisticSessionSummary(options: {
     topic
   );
   return {
-    sessionId: options.sessionId ?? `temp_${Date.now()}`,
+    sessionId: options.sessionId ?? `${TEMP_SESSION_PREFIX}${Date.now()}`,
     personaId: options.personaId,
     topic,
     title,

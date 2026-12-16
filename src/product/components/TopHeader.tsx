@@ -1,6 +1,6 @@
 /** Top header bar with branding, tab or tutor title, conversation mode toggle, and desktop avatar. */
 import React from 'react';
-import { ChevronLeft, Phone } from 'lucide-react';
+import { ChevronLeft, Eraser, Phone } from 'lucide-react';
 import { CefrLevel, Persona } from '../types';
 import { UserBadge } from './UserBadge';
 import { BRAND } from '../../config/brand';
@@ -19,6 +19,8 @@ interface TopHeaderProps {
   onOpenNotebook?: () => void;
   onOpenAccount?: () => void;
   onOpenConversations?: () => void;
+  /** Ask to start the current conversation over; the button is hidden when absent. */
+  onClearConversation?: () => void;
   habits?: HabitSummary | null;
 }
 
@@ -39,6 +41,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   onSelectVoice,
   onOpenAccount,
   onOpenConversations,
+  onClearConversation,
   habits
 }) => {
   const isChatTab = activeTab === 'chat';
@@ -62,12 +65,12 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               <span className="hidden sm:inline">All chats</span>
             </span>
           </button>
-          <span className="hidden sm:inline font-serif text-[24px] leading-none font-semibold tracking-tight text-cobalt">
+          <span className="hidden sm:inline font-display text-[24px] leading-none font-semibold tracking-tight text-cobalt">
             {BRAND.shortName}
           </span>
         </div>
       ) : (
-        <span className="font-serif text-[24px] sm:text-[26px] leading-none font-semibold tracking-tight text-cobalt">
+        <span className="font-display text-[24px] sm:text-[26px] leading-none font-semibold tracking-tight text-cobalt">
           {BRAND.shortName}
         </span>
       )}
@@ -77,7 +80,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         {showCenterTitle && (
           isChatTab ? (
             <>
-              <h1 className="font-serif text-base font-semibold text-ink truncate leading-tight">
+              <h1 className="font-display text-base font-semibold text-ink truncate leading-tight">
                 {mobileTitle}
               </h1>
               <p className="text-[11px] text-ink-muted truncate leading-tight">
@@ -85,7 +88,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               </p>
             </>
           ) : (
-            <h1 className="font-serif text-base sm:text-lg font-semibold text-ink truncate">
+            <h1 className="font-display text-base sm:text-lg font-semibold text-ink truncate">
               {mobileTitle}
             </h1>
           )
@@ -97,7 +100,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         {showCenterTitle && (
           isChatTab ? (
             <>
-              <h1 className="font-serif text-lg font-semibold text-ink whitespace-nowrap">
+              <h1 className="font-display text-lg font-semibold text-ink whitespace-nowrap">
                 {persona.name} <span aria-hidden="true">·</span>
                 <span className="sr-only">in</span> {persona.city}
               </h1>
@@ -111,7 +114,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               )}
             </>
           ) : (
-            <h1 className="font-serif text-lg font-semibold text-ink whitespace-nowrap">
+            <h1 className="font-display text-lg font-semibold text-ink whitespace-nowrap">
               {TAB_TITLES[activeTab]}
             </h1>
           )
@@ -124,6 +127,17 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
         {/* Text/Voice switch on sm+, Phone icon button on < sm */}
         {isChatTab ? (
           <>
+            {onClearConversation && (
+              <button
+                type="button"
+                onClick={onClearConversation}
+                aria-label="Clear conversation"
+                title="Clear conversation"
+                className="min-h-[48px] min-w-[48px] rounded-full flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface focus:outline-none focus:ring-2 focus:ring-cobalt/40 transition-colors"
+              >
+                <Eraser className="w-5 h-5" aria-hidden="true" />
+              </button>
+            )}
             <button
               type="button"
               onClick={onSelectVoice}

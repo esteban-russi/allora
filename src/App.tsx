@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EMMANUELE, INITIAL_MESSAGES, INITIAL_SAVED_PHRASES, TUTORS, createInitialMessages } from './product/data/personas';
 import { ChatMessage, DevSettings, LearnerProfile, Persona, SavedPhrase } from './product/types';
 import { ChatInterface } from './product/components/ChatInterface';
@@ -35,10 +35,11 @@ import { speechService } from './product/client/speech';
 import { setAccountDeletedHandler, setAppCheckFailedHandler } from './platform/client/apiClient';
 import { completeMagicLink, EMAIL_FOR_SIGN_IN_KEY, isMagicLink, signOutToGuest } from './platform/client/firebaseAuth';
 import { ACCOUNT_DELETED_NOTICE, APP_CHECK_FAILED_NOTICE, MERGE_FAILED_NOTICE, showNotice } from './platform/client/notice';
-import { loadLearnerSession, saveLearnerSettings, startLearnerSession, toChatMessages, createConversation, fetchSessionById, fetchSessionList, getLearnerSessionId, rememberLearnerSessionId, buildOptimisticSessionSummary } from './product/client/learnerSession';
+import { loadLearnerSession, saveLearnerSettings, startLearnerSession, toChatMessages, createConversation, clearSessionById, isTemporarySessionId, fetchSessionById, fetchSessionList, getLearnerSessionId, rememberLearnerSessionId, buildOptimisticSessionSummary } from './product/client/learnerSession';
 import type { ClientLearnerSession } from './product/server/sessionStore';
 import { useConversationList } from './product/hooks/useConversationList';
 import { ConversationListScreen } from './product/components/ConversationListScreen';
+import { ConfirmDialog } from './product/components/ConfirmDialog';
 import { NewConversationSheet } from './product/components/NewConversationSheet';
 import { fetchHabits, subscribeHabits, updateHabitSettings } from './product/client/habitsClient';
 import type { HabitGoal, HabitReminder, HabitSummary } from './product/server/habitStore';
@@ -100,6 +101,13 @@ export default function App() {
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState<boolean>(false);
   const isConversationsOpen = nav.currentDestinationId === 'screen:conversations';
   const [isNewConversationOpen, setIsNewConversationOpen] = useState<boolean>(false);
+  const [isClearConfirmOpen, setIsClearConfirmOpen] = useState<boolean>(false);
+  const [isClearing, setIsClearing] = useState<boolean>(false);
+  const [clearError, setClearError] = useState<string | null>(null);
+  // Read after the clear request returns, when the state captured at the start may be stale
+  const isClearConfirmOpenRef = useRef<boolean>(false);
+  isClearConfirmOpenRef.current = isClearConfirmOpen;
+  const activeSessionIdRef = useRef<string | null>(null);
   const {
     sessions: sessionSummaries,
     refetch: refetchSessions,
@@ -108,6 +116,8 @@ export default function App() {
     handleDelete: deleteSessionFromList
   } = useConversationList({ isVisible: isConversationsOpen });
   const [activeSessionId, setActiveSessionId] = useState<string | null>(() => getLearnerSessionId());
+  // Kept in step with the state so async handlers can see the current conversation
+  activeSessionIdRef.current = activeSessionId ?? getLearnerSessionId();
   const [currentTopic, setCurrentTopic] = useState<string | null>(null);
   const [habits, setHabits] = useState<HabitSummary | null>(null);
 
@@ -467,6 +477,48 @@ export default function App() {
     }
   };
 
+  const openClearConversation = () => {
+    setClearError(null);
+    setIsClearConfirmOpen(true);
+    pushOverlay('clear-conversation', () => setIsClearConfirmOpen(false));
+  };
+
+  const closeClearConversation = () => {
+    setIsClearConfirmOpen(false);
+    closeOverlay('clear-conversation');
+  };
+
+  // Starts the conversation over on the server, then shows the fresh greeting
+  const handleClearConversation = async () => {
+    const sessionId = activeSessionId ?? getLearnerSessionId();
+    if (!sessionId || isTemporarySessionId(sessionId)) {
+      // The server never saw this conversation, so clearing it is local only
+      chat.resetConversation(
+        createInitialMessages(persona, learnerProfile?.name ?? '', learnerProfile?.level ?? 'A2', currentTopic ?? undefined)
+      );
+      chat.setDraft('');
+      closeClearConversation();
+      return;
+    }
+
+    setIsClearing(true);
+    const session = await clearSessionById(sessionId);
+    setIsClearing(false);
+    if (!session) {
+      const message = 'Could not clear the conversation. Please try again.';
+      // The back button may have closed the dialog while the request was running
+      if (isClearConfirmOpenRef.current) setClearError(message);
+      else showNotice(message);
+      return;
+    }
+    // The learner may have opened another conversation meanwhile; leave it alone
+    if (activeSessionIdRef.current === sessionId) {
+      applySession(session);
+      chat.setDraft('');
+    }
+    closeClearConversation();
+  };
+
   const handleStartNewConversation = async (personaId: string, topicId: string) => {
     const tutor = TUTORS.find((t) => t.id === personaId) ?? EMMANUELE;
     const nextProfile: LearnerProfile = {
@@ -714,6 +766,7 @@ export default function App() {
             onSelectVoice={startCall}
             onOpenAccount={openAccountMenu}
             onOpenConversations={openConversations}
+            onClearConversation={openClearConversation}
             habits={habits}
           />
         )}
@@ -954,6 +1007,20 @@ export default function App() {
       />
 
       <ConsentDialog isOpen={needsConsent} onAccepted={setConsent} />
+
+      {isClearConfirmOpen && (
+        <ConfirmDialog
+          id="confirm-clear"
+          title="Clear this conversation?"
+          description={`Every message will be removed and ${persona.name} will start over. Your saved notebook phrases will not be lost.`}
+          confirmLabel="Clear"
+          busyLabel={isClearing ? 'Clearing…' : 'Wait for the reply…'}
+          isBusy={isClearing || chat.isAiGenerating}
+          error={clearError}
+          onConfirm={() => void handleClearConversation()}
+          onCancel={closeClearConversation}
+        />
+      )}
 
       <NewConversationSheet
         isOpen={isNewConversationOpen}

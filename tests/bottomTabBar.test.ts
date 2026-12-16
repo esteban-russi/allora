@@ -126,4 +126,19 @@ describe('TopHeader with tabs', () => {
     expect(chatHtml).toContain('3/10 practice turns completed today');
     expect(chatHtml).toContain('3/10');
   });
+
+  it('shows the Clear conversation button on the Chat tab only when a handler is given', () => {
+    const base = { persona: EMMANUELE, learnerInitial: 'E', mode: 'text' as const, onSelectVoice: vi.fn() };
+    const withClear = renderToStaticMarkup(
+      React.createElement(TopHeader, { ...base, activeTab: 'chat', onClearConversation: vi.fn() })
+    );
+    const withoutClear = renderToStaticMarkup(React.createElement(TopHeader, { ...base, activeTab: 'chat' }));
+    const otherTab = renderToStaticMarkup(
+      React.createElement(TopHeader, { ...base, activeTab: 'notebook', onClearConversation: vi.fn() })
+    );
+
+    expect(withClear).toContain('aria-label="Clear conversation"');
+    expect(withoutClear).not.toContain('aria-label="Clear conversation"');
+    expect(otherTab).not.toContain('aria-label="Clear conversation"');
+  });
 });

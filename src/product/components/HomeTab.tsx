@@ -69,7 +69,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
             <h1
               ref={headingRef}
               tabIndex={-1}
-              className="font-serif text-2xl sm:text-3xl font-semibold text-ink focus:outline-none"
+              className="font-display text-2xl sm:text-3xl font-semibold text-ink focus:outline-none"
             >
               {greeting}, {learnerProfile.name}
             </h1>
@@ -122,7 +122,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                 </button>
               )}
             </div>
-            <h2 id="continue-tutor-heading" className="font-serif text-base font-semibold text-ink leading-tight truncate">
+            <h2 id="continue-tutor-heading" className="font-display text-base font-semibold text-ink leading-tight truncate">
               {persona.fullName}
             </h2>
             <p className="text-[11px] text-ink-muted truncate">
@@ -166,7 +166,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
               <AudioLines className="w-5 h-5" aria-hidden="true" />
             </span>
             <div>
-              <div className="font-serif text-base font-semibold text-ink">
+              <div className="font-display text-base font-semibold text-ink">
                 Start a voice call
               </div>
               <div className="text-xs text-ink-muted">
@@ -265,7 +265,7 @@ export const HomeTab: React.FC<HomeTabProps> = ({
                   </button>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-serif text-base font-semibold text-ink truncate">
+                      <span className="font-display text-base font-semibold text-ink truncate">
                         {tutor.fullName}
                       </span>
                       {isActive && (

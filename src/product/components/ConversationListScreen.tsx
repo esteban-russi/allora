@@ -1,6 +1,7 @@
 /** Conversation list screen showing all learner chats with preview, time, and delete confirmation. */
 import React, { useState } from 'react';
-import { ArrowLeft, Plus, Trash2, AlertCircle, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, MessageSquare } from 'lucide-react';
+import { ConfirmDialog } from './ConfirmDialog';
 import { TUTORS, EMMANUELE } from '../data/personas';
 import { getTutorGreeting } from '../data/personaGreetings';
 import type { SessionSummary } from '../server/sessionStore';
@@ -70,7 +71,7 @@ export const ConversationListScreen: React.FC<ConversationListScreenProps> = ({
           >
             <ArrowLeft className="w-5 h-5" aria-hidden="true" />
           </button>
-          <h1 className="font-serif text-xl sm:text-2xl font-semibold text-ink">
+          <h1 className="font-display text-xl sm:text-2xl font-semibold text-ink">
             Chats
           </h1>
         </div>
@@ -95,7 +96,7 @@ export const ConversationListScreen: React.FC<ConversationListScreenProps> = ({
               <MessageSquare className="w-8 h-8" aria-hidden="true" />
             </div>
             <div className="space-y-1">
-              <h2 className="font-serif text-lg font-semibold text-ink">No conversations yet</h2>
+              <h2 className="font-display text-lg font-semibold text-ink">No conversations yet</h2>
               <p className="text-xs sm:text-sm text-ink-muted max-w-xs mx-auto">
                 Start your first chat with an Italian tutor to begin practicing!
               </p>
@@ -174,53 +175,17 @@ export const ConversationListScreen: React.FC<ConversationListScreenProps> = ({
         )}
       </div>
 
-      {/* In-app Confirmation Dialog (Never browser confirm()) */}
       {sessionPendingDelete && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="confirm-delete-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-xs p-4 animate-in fade-in duration-200"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !isDeleting) setSessionPendingDelete(null);
-          }}
-        >
-          <div className="w-full max-w-sm bg-surface border border-line rounded-[24px] p-6 shadow-2xl space-y-4">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-full bg-coral-tint text-coral flex items-center justify-center shrink-0">
-                <AlertCircle className="w-5 h-5" aria-hidden="true" />
-              </div>
-              <div className="space-y-1 min-w-0">
-                <h3 id="confirm-delete-title" className="font-serif text-lg font-semibold text-ink">
-                  Delete conversation?
-                </h3>
-                <p className="text-xs text-ink-muted">
-                  “{sessionPendingDelete.title}” will be permanently removed. Your saved notebook
-                  phrases will not be lost.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                disabled={isDeleting}
-                onClick={() => setSessionPendingDelete(null)}
-                className="min-h-[48px] px-4 py-2.5 rounded-xl text-sm font-semibold text-ink-muted hover:bg-canvas transition-colors focus:outline-none focus:ring-2 focus:ring-cobalt/40"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={isDeleting}
-                onClick={() => void confirmDelete()}
-                className="min-h-[48px] px-5 py-2.5 rounded-xl text-sm font-semibold bg-coral text-canvas hover:bg-coral/90 transition-colors focus:outline-none focus:ring-2 focus:ring-coral/50 shadow-xs"
-              >
-                {isDeleting ? 'Deleting…' : 'Delete'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog
+          id="confirm-delete"
+          title="Delete conversation?"
+          description={`“${sessionPendingDelete.title}” will be permanently removed. Your saved notebook phrases will not be lost.`}
+          confirmLabel="Delete"
+          busyLabel="Deleting…"
+          isBusy={isDeleting}
+          onConfirm={() => void confirmDelete()}
+          onCancel={() => setSessionPendingDelete(null)}
+        />
       )}
     </div>
   );
