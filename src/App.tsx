@@ -35,10 +35,11 @@ import { speechService } from './product/client/speech';
 import { setAccountDeletedHandler, setAppCheckFailedHandler } from './platform/client/apiClient';
 import { completeMagicLink, EMAIL_FOR_SIGN_IN_KEY, isMagicLink, signOutToGuest } from './platform/client/firebaseAuth';
 import { ACCOUNT_DELETED_NOTICE, APP_CHECK_FAILED_NOTICE, MERGE_FAILED_NOTICE, showNotice } from './platform/client/notice';
-import { loadLearnerSession, saveLearnerSettings, startLearnerSession, toChatMessages, createConversation, fetchSessionById, fetchSessionList, getLearnerSessionId, rememberLearnerSessionId, buildOptimisticSessionSummary } from './product/client/learnerSession';
+import { loadLearnerSession, saveLearnerSettings, startLearnerSession, toChatMessages, createConversation, clearSessionById, fetchSessionById, fetchSessionList, getLearnerSessionId, rememberLearnerSessionId, buildOptimisticSessionSummary } from './product/client/learnerSession';
 import type { ClientLearnerSession } from './product/server/sessionStore';
 import { useConversationList } from './product/hooks/useConversationList';
 import { ConversationListScreen } from './product/components/ConversationListScreen';
+import { ConfirmDialog } from './product/components/ConfirmDialog';
 import { NewConversationSheet } from './product/components/NewConversationSheet';
 import { fetchHabits, subscribeHabits, updateHabitSettings } from './product/client/habitsClient';
 import type { HabitGoal, HabitReminder, HabitSummary } from './product/server/habitStore';
@@ -100,6 +101,9 @@ export default function App() {
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState<boolean>(false);
   const isConversationsOpen = nav.currentDestinationId === 'screen:conversations';
   const [isNewConversationOpen, setIsNewConversationOpen] = useState<boolean>(false);
+  const [isClearConfirmOpen, setIsClearConfirmOpen] = useState<boolean>(false);
+  const [isClearing, setIsClearing] = useState<boolean>(false);
+  const [clearError, setClearError] = useState<string | null>(null);
   const {
     sessions: sessionSummaries,
     refetch: refetchSessions,
@@ -467,6 +471,32 @@ export default function App() {
     }
   };
 
+  const openClearConversation = () => {
+    setClearError(null);
+    setIsClearConfirmOpen(true);
+    pushOverlay('clear-conversation', () => setIsClearConfirmOpen(false));
+  };
+
+  const closeClearConversation = () => {
+    setIsClearConfirmOpen(false);
+    closeOverlay('clear-conversation');
+  };
+
+  // Starts the conversation over on the server, then shows the fresh greeting
+  const handleClearConversation = async () => {
+    const sessionId = activeSessionId ?? getLearnerSessionId();
+    setIsClearing(true);
+    const session = sessionId ? await clearSessionById(sessionId) : null;
+    setIsClearing(false);
+    if (!session) {
+      setClearError('Could not clear the conversation. Please try again.');
+      return;
+    }
+    applySession(session);
+    chat.setDraft('');
+    closeClearConversation();
+  };
+
   const handleStartNewConversation = async (personaId: string, topicId: string) => {
     const tutor = TUTORS.find((t) => t.id === personaId) ?? EMMANUELE;
     const nextProfile: LearnerProfile = {
@@ -714,6 +744,7 @@ export default function App() {
             onSelectVoice={startCall}
             onOpenAccount={openAccountMenu}
             onOpenConversations={openConversations}
+            onClearConversation={openClearConversation}
             habits={habits}
           />
         )}
@@ -954,6 +985,20 @@ export default function App() {
       />
 
       <ConsentDialog isOpen={needsConsent} onAccepted={setConsent} />
+
+      {isClearConfirmOpen && (
+        <ConfirmDialog
+          id="confirm-clear"
+          title="Clear this conversation?"
+          description={`Every message will be removed and ${persona.name} will start over. Your saved notebook phrases will not be lost.`}
+          confirmLabel="Clear"
+          busyLabel={isClearing ? 'Clearing…' : 'Wait for the reply…'}
+          isBusy={isClearing || chat.isAiGenerating}
+          error={clearError}
+          onConfirm={() => void handleClearConversation()}
+          onCancel={closeClearConversation}
+        />
+      )}
 
       <NewConversationSheet
         isOpen={isNewConversationOpen}

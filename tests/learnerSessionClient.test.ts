@@ -3,6 +3,7 @@ import {
   fetchSessionList,
   fetchSessionById,
   deleteSessionById,
+  clearSessionById,
   createConversation,
   loadLearnerSession,
   rememberLearnerSessionId,
@@ -69,6 +70,31 @@ describe('learnerSession client functions', () => {
     const ok = await deleteSessionById('del_me');
     expect(ok).toBe(true);
     expect(getLearnerSessionId()).toBeNull();
+  });
+
+  it('clearSessionById posts to /api/session/:id/clear and returns the cleared session', async () => {
+    const cleared = {
+      sessionId: 's1',
+      personaId: 'emmanuele',
+      learnerName: 'Enzo',
+      learnerLevel: 'B2',
+      grammarStrictness: 'tutor',
+      checkpointTurns: [{ id: 't1', sender: 'persona', text: 'Ciao!', timestamp: '2026-12-16T10:00:00.000Z' }],
+      progress: { cefrLevelHistory: [], savedPhrases: [] }
+    };
+    const post = vi.spyOn(apiClient, 'postJson').mockResolvedValue(
+      new Response(JSON.stringify(cleared), { status: 200 })
+    );
+
+    const session = await clearSessionById('s1');
+    expect(post).toHaveBeenCalledWith('/api/session/s1/clear', {});
+    expect(session?.checkpointTurns).toHaveLength(1);
+  });
+
+  it('clearSessionById returns null when the server refuses', async () => {
+    vi.spyOn(apiClient, 'postJson').mockResolvedValue(new Response('{}', { status: 404 }));
+
+    expect(await clearSessionById('missing')).toBeNull();
   });
 
   it('createConversation calls POST /api/session and remembers new sessionId', async () => {
