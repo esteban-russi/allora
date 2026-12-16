@@ -8,7 +8,16 @@ GitHub repository, Cloud Run service and Artifact Registry repository are named 
 project, the runtime service account and the `parliamo.*` browser storage keys keep the old
 name on purpose: they cannot be renamed, or renaming them would sign learners out.
 
-Allora is a web app where you practise Italian with an AI tutor. For now there is one: **Emmanuele the Roman**, a retired legionary who chats about daily life in Rome. You can write to him or switch to a hands-free voice call: speak into your microphone, and he answers out loud in natural Italian, with captions, translations and short grammar notes to help you learn from every reply.
+Allora is a mobile-first app where you practise Italian with an AI tutor. For now there is one: **Emmanuele the Roman**, a retired legionary who chats about daily life in Rome. You can write to him or switch to a hands-free voice call: speak into your microphone, and he answers out loud in natural Italian, with captions, translations and short grammar notes to help you learn from every reply.
+
+## Platforms and launch plan
+
+Allora is **mobile first**: phones are the primary target, and every screen, interaction and voice flow is designed for a small touch screen before it is adapted to larger ones.
+
+1. **Android first.** The first store launch is on Google Play. Native Android work (Play Integrity App Check, Google Play Billing via RevenueCat, Play Store compliance) takes priority.
+2. **iOS later.** The App Store release follows once Android is live. Keep the code portable (no Android-only assumptions in shared UI or business logic) so iOS can be added without rework.
+
+The web build stays available for development, testing and web billing, but it is not the primary product surface.
 
 ## Meet your tutor
 
