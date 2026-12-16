@@ -97,6 +97,43 @@ export function previousOnboardingStep(step: OnboardingStep): OnboardingStep | n
   return index > 0 ? ONBOARDING_STEPS[index - 1] : null;
 }
 
+/** The app's back stack, so the system back button steps back through onboarding. */
+export interface StepHistory {
+  /** Add an entry; `onPop` runs when the system back button removes it. */
+  push: (id: string, onPop: () => void) => void;
+  /** Remove an entry without running its `onPop`. */
+  close: (id: string) => void;
+  /** Go back one entry, as the system back button would; false when there is none. */
+  back: () => boolean;
+}
+
+/**
+ * Work out where Back leads from the current step.
+ *
+ * A step opened from the summary goes back to it; otherwise Back walks the
+ * steps in order. Editing a profile opens on the summary, so Back there
+ * leaves onboarding instead.
+ *
+ * Args:
+ *   step: Current step.
+ *   returnToSummary: Whether the summary's Edit button opened this step.
+ *   isEditingProfile: Whether the learner already has a profile.
+ *
+ * Returns:
+ *   The step Back shows, or null when Back should leave onboarding.
+ */
+export function onboardingBackTarget(
+  step: OnboardingStep,
+  returnToSummary: boolean,
+  isEditingProfile: boolean
+): OnboardingStep | null {
+  if (returnToSummary) return 'start';
+  if (isEditingProfile && step === 'start') return null;
+  return previousOnboardingStep(step);
+}
+
+const BACK_ENTRY_ID = 'onboarding-step';
+
 export interface OnboardingPageProps {
   initialProfile?: LearnerProfile | null;
   initialTutorId?: string;
@@ -108,6 +145,8 @@ export interface OnboardingPageProps {
   canUpgrade?: boolean;
   onSeePlans?: (tutorId: string) => void;
   tutors?: readonly Persona[];
+  /** App back stack; without it Back only moves between steps inside the page. */
+  stepHistory?: StepHistory;
   onComplete: (profile: LearnerProfile, consent?: Consent, habitGoal?: HabitGoal) => void;
   onLogin?: () => void;
 }
@@ -124,6 +163,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({
   canUpgrade = false,
   onSeePlans,
   tutors = TUTORS,
+  stepHistory,
   onComplete,
   onLogin
 }) => {
@@ -146,6 +186,40 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const scrollRef = useRef<HTMLElement | null>(null);
   const isFirstRender = useRef<boolean>(true);
+  const backTarget = onboardingBackTarget(step, returnToSummary, Boolean(initialProfile));
+  // At most one back-stack entry at a time: the system back button pops it, the
+  // step changes, and the effect below adds a new one if Back can go further.
+  // One entry means leaving onboarding never has to undo several history steps.
+  const backEntryOpen = useRef<boolean>(false);
+  const backTargetRef = useRef<OnboardingStep | null>(backTarget);
+  backTargetRef.current = backTarget;
+
+  const closeBackEntry = () => {
+    if (!backEntryOpen.current) return;
+    backEntryOpen.current = false;
+    stepHistory?.close(BACK_ENTRY_ID);
+  };
+
+  useEffect(() => {
+    if (!stepHistory) return;
+    if (backTarget && !backEntryOpen.current) {
+      backEntryOpen.current = true;
+      stepHistory.push(BACK_ENTRY_ID, () => {
+        backEntryOpen.current = false;
+        const target = backTargetRef.current;
+        if (target) {
+          setReturnToSummary(false);
+          setStep(target);
+        }
+      });
+    } else if (!backTarget) {
+      closeBackEntry();
+    }
+  }, [step, backTarget, stepHistory]);
+
+  // Leaving onboarding any other way must not leave its entry on the back stack
+  useEffect(() => () => closeBackEntry(), []);
+
   useEffect(() => {
     if (initialTutorId) setSelectedTutorId(initialTutorId);
   }, [initialTutorId]);
@@ -184,9 +258,14 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({
     setStep(target);
   };
 
+  // With an app back stack this goes through history, so it matches the system
+  // back button (and leaves onboarding when there is no step to go back to).
   const handleBack = () => {
-    const previous = previousOnboardingStep(step);
-    if (previous) goToStep(previous);
+    if (stepHistory) {
+      stepHistory.back();
+    } else if (backTarget) {
+      goToStep(backTarget);
+    }
   };
 
   const handleTutorSelect = (tutor: Persona) => {
@@ -194,6 +273,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({
     if (outcome.action === 'select') {
       setSelectedTutorId(outcome.tutorId);
     } else if (outcome.action === 'see-plans') {
+      closeBackEntry();
       onSeePlans?.(outcome.tutorId);
     }
   };
@@ -212,6 +292,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({
       savedConsent = consent;
     }
 
+    closeBackEntry();
     onComplete(
       { name: trimmedName, level, personaId: selectedTutor.id },
       savedConsent,
@@ -253,7 +334,7 @@ export const OnboardingPage: React.FC<OnboardingPageProps> = ({
       <header className="shrink-0 border-b border-line bg-canvas pt-[env(safe-area-inset-top)]">
         <div className="h-14 grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-2 sm:px-6">
           <div className="flex items-center">
-            {stepIndex > 0 ? (
+            {backTarget || (stepHistory && stepIndex > 0) ? (
               <button
                 type="button"
                 onClick={handleBack}

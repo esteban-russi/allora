@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   initialOnboardingStep,
   nextOnboardingStep,
+  onboardingBackTarget,
   OnboardingPage,
   ONBOARDING_STEPS,
   type OnboardingStep,
@@ -42,6 +43,24 @@ describe('onboarding step order', () => {
   });
 });
 
+describe('onboarding back target', () => {
+  it('test_back_walks_steps_in_order_for_new_learners', () => {
+    expect(onboardingBackTarget('name', false, false)).toBeNull();
+    expect(onboardingBackTarget('tutor', false, false)).toBe('level');
+    expect(onboardingBackTarget('start', false, false)).toBe('goal');
+  });
+
+  it('test_back_from_a_step_opened_by_edit_returns_to_summary', () => {
+    expect(onboardingBackTarget('level', true, false)).toBe('start');
+    expect(onboardingBackTarget('level', true, true)).toBe('start');
+  });
+
+  it('test_back_on_summary_leaves_onboarding_when_editing_a_profile', () => {
+    expect(onboardingBackTarget('start', false, true)).toBeNull();
+    expect(onboardingBackTarget('goal', false, true)).toBe('tutor');
+  });
+});
+
 describe('OnboardingPage step screens', () => {
   it('test_name_step_shows_only_the_name_question_with_disabled_continue', () => {
     const html = render({ onLogin: vi.fn() });
@@ -61,6 +80,14 @@ describe('OnboardingPage step screens', () => {
     expect(html).toContain('aria-label="Back"');
     expect(html).not.toContain('Log in');
     expect(html).not.toMatch(/<button type="submit" disabled=""/);
+  });
+
+  it('test_edited_profile_summary_shows_back_only_with_an_app_back_stack', () => {
+    const initialProfile = { name: 'Marco', level: 'B1' as const, personaId: 'emmanuele' };
+    const stepHistory = { push: vi.fn(), close: vi.fn(), back: vi.fn(() => true) };
+
+    expect(render({ initialProfile })).not.toContain('aria-label="Back"');
+    expect(render({ initialProfile, stepHistory })).toContain('aria-label="Back"');
   });
 
   it('test_goal_step_is_marked_optional', () => {
