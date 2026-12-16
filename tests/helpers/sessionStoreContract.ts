@@ -218,6 +218,30 @@ export function describeSessionStoreContract(name: string, makeStore: SessionSto
       expect(await store.getActiveUserSession('learner')).toBeNull();
     });
 
+    it('clears a conversation back to the greeting for its owner only', async () => {
+      const store = setup();
+      const session = initializeLearnerSession({ userId: 'owner', learnerName: 'Giulia', topic: 'free_chat' });
+      session.progress.savedPhrases = [{ id: 'p1', it: 'ciao', en: 'hi' }];
+      await store.createOrUpdateSession(session);
+      await store.saveTurnCheckpoint(session.sessionId, 'owner', turn('t1', 'user', 'Vorrei un caffè'));
+      await store.updateUpstreamHandle(session.sessionId, 'owner', 'handle-1', 'live-model');
+
+      expect(await store.clearSessionTurns(session.sessionId, 'intruder')).toBeNull();
+      clock += 1000;
+      const cleared = await store.clearSessionTurns(session.sessionId, 'owner');
+
+      expect(cleared?.checkpointTurns).toHaveLength(1);
+      expect(cleared?.checkpointTurns[0].sender).toBe('persona');
+      expect(cleared?.title).toBe('Free chat');
+      expect(cleared?.progress.totalTurns).toBe(1);
+      expect(cleared?.upstreamResumptionHandle).toBeNull();
+      expect(cleared?.progress.savedPhrases).toHaveLength(1);
+      const stored = await store.getSession(session.sessionId, 'owner');
+      expect(stored?.checkpointTurns).toHaveLength(1);
+      expect(stored?.updatedAt).toBe(new Date(clock).toISOString());
+      expect(await store.clearSessionTurns('sess_missing', 'owner')).toBeNull();
+    });
+
     it('deletes a session only for its owner', async () => {
       const store = setup();
       const session = initializeLearnerSession({ userId: 'owner' });

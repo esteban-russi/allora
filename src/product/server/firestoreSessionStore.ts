@@ -3,6 +3,7 @@ import { Firestore, Timestamp, type CollectionReference, type DocumentData } fro
 import {
   appendCheckpointTurn,
   applySessionSettings,
+  clearCheckpointTurns,
   computeConversationTitle,
   DEFAULT_RETENTION_MS,
   isSessionExpired,
@@ -321,6 +322,22 @@ export class FirestoreSessionStore implements SessionStore {
         this.now(),
         this.retentionMs
       )
+    );
+  }
+
+  /**
+   * Start a conversation over, keeping only the tutor's greeting.
+   *
+   * Args:
+   *   sessionId: Target session identifier.
+   *   userId: Authenticated user identifier.
+   *
+   * Returns:
+   *   The cleared session, or null if it was not found or not owned by the user.
+   */
+  async clearSessionTurns(sessionId: string, userId: string): Promise<LearnerSession | null> {
+    return this.modify(sessionId, userId, (session) =>
+      clearCheckpointTurns(session, this.now(), this.retentionMs)
     );
   }
 

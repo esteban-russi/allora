@@ -203,6 +203,7 @@ export interface SessionStore {
   updateUpstreamHandle(sessionId: string, userId: string, handle: string | null, model?: string): Promise<void>;
   getUserPhrases(userId: string): Promise<LearnerProgress['savedPhrases']>;
   saveUserPhrases(userId: string, phrases: LearnerProgress['savedPhrases']): Promise<void>;
+  clearSessionTurns(sessionId: string, userId: string): Promise<LearnerSession | null>;
   deleteSession(sessionId: string, userId: string): Promise<boolean>;
   deleteAllUserData(userId: string): Promise<number>;
   transferUserSessions(fromUserId: string, toUserId: string): Promise<'moved' | 'discarded' | 'none'>;
@@ -311,6 +312,42 @@ export function appendCheckpointTurn(
       title,
       checkpointTurns: turns,
       progress: { ...session.progress, totalTurns: turns.length, talkingSharePct }
+    },
+    nowMs,
+    retentionMs
+  );
+}
+
+/**
+ * Start a conversation over: only the tutor's opening greeting is kept.
+ *
+ * The Live resumption handle is dropped too, so a voice call cannot bring back
+ * what was cleared. Tutor, topic, profile and notebook stay as they were.
+ *
+ * Args:
+ *   session: Session to clear.
+ *   nowMs: Current time in milliseconds.
+ *   retentionMs: Inactivity period after which the session expires.
+ *
+ * Returns:
+ *   A new session object; the input is not modified.
+ */
+export function clearCheckpointTurns(
+  session: LearnerSession,
+  nowMs: number,
+  retentionMs: number
+): LearnerSession {
+  const checkpointTurns = [
+    createGreetingTurn(session.personaId, session.learnerName, session.learnerLevel, session.topic ?? 'free_chat', nowMs)
+  ];
+  return withRetention(
+    {
+      ...session,
+      title: computeConversationTitle({ topic: session.topic, title: undefined, checkpointTurns }),
+      checkpointTurns,
+      progress: { ...session.progress, totalTurns: checkpointTurns.length, talkingSharePct: 0 },
+      upstreamResumptionHandle: null,
+      upstreamModel: null
     },
     nowMs,
     retentionMs
@@ -599,6 +636,22 @@ export class InMemorySessionStore implements SessionStore {
   }
 
   /**
+   * Start a conversation over, keeping only the tutor's greeting.
+   *
+   * Args:
+   *   sessionId: Target session identifier.
+   *   userId: Authenticated user identifier.
+   *
+   * Returns:
+   *   The cleared session, or null if it was not found or not owned by the user.
+   */
+  async clearSessionTurns(sessionId: string, userId: string): Promise<LearnerSession | null> {
+    const session = this.readOwned(sessionId, userId);
+    if (!session) return null;
+    return this.write(clearCheckpointTurns(session, this.now(), this.retentionMs));
+  }
+
+  /**
    * Delete a specific conversation session and all its checkpoints (GDPR compliance).
    * The notebook (saved phrases) belongs to the learner and survives deleting a conversation.
    *
@@ -711,6 +764,25 @@ export class InMemorySessionStore implements SessionStore {
  * Returns:
  *   A new LearnerSession ready to be saved.
  */
+/** The tutor's opening line for a new or cleared conversation, as a saved turn. */
+function createGreetingTurn(
+  personaId: string,
+  learnerName: string,
+  level: CefrLevel,
+  topic: string,
+  nowMs: number
+): ConversationTurn {
+  const greeting = getTutorGreeting(personaId, learnerName, level, topic);
+  return {
+    id: `turn_${randomUUID()}`,
+    sender: 'persona',
+    text: greeting.text,
+    translation: greeting.translation,
+    grammarNotes: greeting.grammarNotes,
+    timestamp: new Date(nowMs).toISOString()
+  };
+}
+
 export function initializeLearnerSession(options: CreateSessionOptions): LearnerSession {
   const now = new Date().toISOString();
   const retentionMs = options.retentionMs ?? DEFAULT_RETENTION_MS;
@@ -721,16 +793,8 @@ export function initializeLearnerSession(options: CreateSessionOptions): Learner
   const title = options.title ?? (topic !== 'free_chat' && topicConfig ? topicConfig.label : 'Free chat');
   const personaId = options.personaId ?? 'emmanuele';
 
-  const greeting = getTutorGreeting(personaId, options.learnerName, level, topic);
   const checkpointTurns: ConversationTurn[] = [
-    {
-      id: `turn_${randomUUID()}`,
-      sender: 'persona',
-      text: greeting.text,
-      translation: greeting.translation,
-      grammarNotes: greeting.grammarNotes,
-      timestamp: now
-    }
+    createGreetingTurn(personaId, options.learnerName ?? '', level, topic, Date.parse(now))
   ];
 
   return {

@@ -16,8 +16,8 @@ export interface SessionRouterDeps {
  * Create the Express router mounted at /api/session.
  *
  * Routes: GET / (active session), POST / (create, or update settings when a
- * sessionId is sent), DELETE /:sessionId (one session) and DELETE / (all of the
- * user's data). Every route expects `req.user` and `req.account` to be set.
+ * sessionId is sent), POST /:sessionId/clear (start a conversation over),
+ * DELETE /:sessionId (one session) and DELETE / (all of the user's data). Every route expects `req.user` and `req.account` to be set.
  *
  * Args:
  *   deps: Session store (injectable for testing).
@@ -132,6 +132,21 @@ export function createSessionRouter(deps: SessionRouterDeps = {}): Router {
     } catch (err) {
       console.error('[Session] Error saving session:', summarizeError(err));
       res.status(500).json({ error: 'Error saving session' });
+    }
+  });
+
+  router.post('/:sessionId/clear', async (req, res) => {
+    try {
+      const userId = req.user!.userId;
+      const { sessionId } = req.params;
+      const cleared = await sessions.clearSessionTurns(sessionId, userId);
+      if (!cleared) {
+        return res.status(404).json({ error: 'Session not found or not owned by user' });
+      }
+      res.json(toClientSession(cleared));
+    } catch (err) {
+      console.error('[Session] Error clearing session:', summarizeError(err));
+      res.status(500).json({ error: 'Error clearing session' });
     }
   });
 

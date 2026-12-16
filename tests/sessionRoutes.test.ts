@@ -188,6 +188,29 @@ describe('/api/session endpoints', () => {
     expect(unknownDetail.status).toBe(404);
   });
 
+  it('clears a conversation back to the greeting via POST /api/session/:sessionId/clear', async () => {
+    const created = await request(app)
+      .post('/api/session')
+      .set('x-dev-user-id', 'clear-route-user')
+      .send({ learnerName: 'Nina', topic: 'free_chat' });
+    const { sessionId } = created.body;
+
+    const forbidden = await request(app)
+      .post(`/api/session/${sessionId}/clear`)
+      .set('x-dev-user-id', 'clear-route-intruder');
+    expect(forbidden.status).toBe(404);
+
+    const cleared = await request(app)
+      .post(`/api/session/${sessionId}/clear`)
+      .set('x-dev-user-id', 'clear-route-user');
+    expect(cleared.status).toBe(200);
+    expect(cleared.body.sessionId).toBe(sessionId);
+    expect(cleared.body.checkpointTurns).toHaveLength(1);
+    expect(cleared.body.checkpointTurns[0].sender).toBe('persona');
+    expect(cleared.body.userId).toBeUndefined();
+    expect(cleared.body.upstreamResumptionHandle).toBeUndefined();
+  });
+
   it('supports GDPR deletion of all user sessions via DELETE /api/session', async () => {
     await request(app)
       .post('/api/session')
